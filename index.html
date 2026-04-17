@@ -6,13 +6,13 @@
     <title>Gabarito - Prova Paulista 2026</title>
     <style>
         :root {
-            --bg-color: #f4f7f6;
-            --text-color: #333;
+            --bg-color: #f8fafc;
+            --text-color: #334155;
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --card-bg: #ffffff;
             --border: #e2e8f0;
-            --correct: #22c55e;
+            --correct: #16a34a;
         }
 
         * {
@@ -33,7 +33,7 @@
 
         header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             width: 100%;
             max-width: 800px;
         }
@@ -41,7 +41,27 @@
         h1 {
             font-size: 1.5rem;
             color: var(--primary);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+        }
+
+        .search-container {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--primary);
         }
 
         .tabs {
@@ -64,7 +84,7 @@
             font-size: 1rem;
             cursor: pointer;
             border: 2px solid var(--border);
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
         }
 
         button.tab-btn.active {
@@ -75,7 +95,7 @@
 
         .grid-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
             gap: 12px;
             width: 100%;
             max-width: 800px;
@@ -88,8 +108,8 @@
             padding: 15px 10px;
             text-align: center;
             cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.1s, box-shadow 0.1s;
         }
 
         .question-card:hover {
@@ -102,6 +122,7 @@
             font-size: 0.85rem;
             color: #64748b;
             margin-bottom: 5px;
+            font-weight: 600;
         }
 
         .q-ans {
@@ -115,10 +136,10 @@
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.6);
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 15px;
             z-index: 1000;
         }
 
@@ -144,9 +165,10 @@
             right: 15px;
             background: none;
             border: none;
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             cursor: pointer;
             color: #94a3b8;
+            line-height: 1;
         }
 
         .close-btn:hover { color: var(--text-color); }
@@ -154,14 +176,16 @@
         .modal-header { margin-bottom: 20px; font-size: 1.2rem; color: var(--primary); font-weight: bold; border-bottom: 2px solid var(--border); padding-bottom: 10px;}
         .modal-body p { margin-bottom: 15px; line-height: 1.6; }
         .alternativas { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px;}
-        .alternativas p { margin-bottom: 8px; }
+        .alternativas p { margin-bottom: 8px; padding: 6px; border-radius: 4px; }
         .resposta-correta { display: inline-block; padding: 8px 12px; background: #dcfce7; color: #166534; border-radius: 6px; font-weight: bold; }
+        
+        .no-results { grid-column: 1 / -1; text-align: center; padding: 20px; color: #64748b; font-size: 1.1rem; }
 
         @media (max-width: 480px) {
             h1 { font-size: 1.2rem; }
             .tabs { flex-direction: column; }
-            .grid-container { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
-            .modal-content { padding: 15px; }
+            .grid-container { grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); }
+            .modal-content { padding: 20px; }
         }
     </style>
 </head>
@@ -172,9 +196,13 @@
         <p>3ª Série Noturno - 1º Bimestre</p>
     </header>
 
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Buscar por palavra-chave, questão ou resposta..." oninput="filtrarQuestoes()">
+    </div>
+
     <div class="tabs">
-        <button class="tab-btn active" onclick="carregarGabarito('humanas', this)">Ciências Humanas</button>
-        <button class="tab-btn" onclick="carregarGabarito('exatas', this)">Matemática e C. Natureza</button>
+        <button class="tab-btn active" id="btn-humanas" onclick="mudarAba('humanas', this)">Ciências Humanas</button>
+        <button class="tab-btn" id="btn-exatas" onclick="mudarAba('exatas', this)">Matemática e C. Natureza</button>
     </div>
 
     <div class="grid-container" id="grid">
@@ -195,12 +223,10 @@
     </div>
 
     <script>
-        // Dados Brutos da Prova
-        const dadosHumanas = `
+        // Dados brutos (Textos completos)
+        const textoHumanas = `
 QUESTÃO 01
-ENUNCIADO: A inteligência artificial tem dificultado distinguir o real do fabricado...
-Sem transparência, a confiança nas informações geradas se fragiliza. Por isso, é essencial avaliar criticamente a origem, propósito e coerência dos dados.
-Considerando o modo de funcionamento da IA, é correto afirmar que essa tecnologia:
+ENUNCIADO: A inteligência artificial tem dificultado distinguir o real do fabricado, criando conteúdos convincentes que podem ser falsos. Sem transparência, a confiança nas informações geradas se fragiliza. Por isso, é essencial avaliar criticamente a origem, propósito e coerência dos dados. Considerando o modo de funcionamento da IA, é correto afirmar que essa tecnologia:
 ALTERNATIVAS:
 A) Representa automaticamente a realidade de forma precisa e factual.
 B) Substitui o papel de checagem realizado por jornalistas e pesquisadores.
@@ -210,8 +236,7 @@ E) Elimina a circulação de boatos validando a veracidade dos dados antes de pu
 RESPOSTA CORRETA: C
 
 QUESTÃO 02
-ENUNCIADO: Leia o Texto: As deepfakes podem ser usadas para mostrar candidatos políticos, celebridades e pessoas "comuns" fazendo algo que nunca fizeram ou dizendo algo que jamais disseram, além de tentar influenciar a opinião pública com a potencialização das fake news. Conforme a tecnologia avança, mais realista os conteúdos se tornam, dificultando ainda mais para uma pessoa identificar se tal conteúdo é real ou falso.
-Segundo o texto, a incapacidade de identificar a veracidade dos conteúdos em meio a deepfakes favorece:
+ENUNCIADO: Leia o Texto: As deepfakes podem ser usadas para mostrar candidatos políticos, celebridades e pessoas "comuns" fazendo algo que nunca fizeram ou dizendo algo que jamais disseram, além de tentar influenciar a opinião pública com a potencialização das fake news. Conforme a tecnologia avança, mais realista os conteúdos se tornam, dificultando ainda mais para uma pessoa identificar se tal conteúdo é real ou falso. Segundo o texto, a incapacidade de identificar a veracidade dos conteúdos em meio a deepfakes favorece:
 ALTERNATIVAS:
 A) Aumento da vulnerabilidade à manipulação e redução da credibilidade atribuída às informações.
 B) Melhoria da compreensão das mensagens digitais e fortalecimento dos processos de interpretação.
@@ -651,7 +676,7 @@ E) O carbono (C) apresenta maior raio atômico e maior energia de ionização em
 RESPOSTA CORRETA: D
 `;
 
-        const dadosExatas = `
+        const textoExatas = `
 QUESTÃO 01
 ENUNCIADO: Imagine que você está participando de uma feira de profissões e encontra um estande com a seguinte informação: "Cerca de 40% das habilidades exigidas hoje no mercado de trabalho devem mudar até 2030. As empresas buscam profissionais com competências cognitivas, tecnológicas e sociais." Com base nessa informação, qual habilidade será mais valorizada para quem deseja empreender e se manter competitivo nesse cenário?
 ALTERNATIVAS:
@@ -1103,59 +1128,80 @@ E) o carbono (C) apresenta maior raio atômico e maior energia de ionização em
 RESPOSTA CORRETA: D
 `;
 
-        // Função para converter o texto em objetos JSON
-        function processarTexto(texto) {
+        // Parse usando RegEx Robusta
+        function processarTextoComRegex(texto) {
             const questoes = [];
-            const blocos = texto.split('QUESTÃO ');
-            blocos.shift(); 
+            // Regex que busca os blocos mesmo se houver quebras de linha irregulares
+            const regex = /QUESTÃO\s+(\d+)[\s\S]*?ENUNCIADO:\s*([\s\S]*?)ALTERNATIVAS:\s*([\s\S]*?)RESPOSTA CORRETA:\s*([A-E])/g;
             
-            blocos.forEach(bloco => {
-                const numero = bloco.substring(0, 2).trim();
-                const matchEnunciado = bloco.match(/ENUNCIADO:([\s\S]*?)ALTERNATIVAS:/);
-                const matchAlternativas = bloco.match(/ALTERNATIVAS:([\s\S]*?)RESPOSTA CORRETA:/);
-                const matchResposta = bloco.match(/RESPOSTA CORRETA:\s*([A-E])/);
-
-                if (numero && matchResposta) {
-                    questoes.push({
-                        numero: numero,
-                        enunciado: matchEnunciado ? matchEnunciado[1].trim() : '',
-                        alternativas: matchAlternativas ? matchAlternativas[1].trim() : '',
-                        resposta: matchResposta[1]
-                    });
-                }
-            });
+            let match;
+            while ((match = regex.exec(texto)) !== null) {
+                questoes.push({
+                    numero: match[1].trim(),
+                    enunciado: match[2].trim(),
+                    alternativas: match[3].trim(),
+                    resposta: match[4].trim()
+                });
+            }
             return questoes;
         }
 
         const gabaritos = {
-            humanas: processarTexto(dadosHumanas),
-            exatas: processarTexto(dadosExatas)
+            humanas: processarTextoComRegex(textoHumanas),
+            exatas: processarTextoComRegex(textoExatas)
         };
 
+        let abaAtual = 'humanas';
+
         // Renderização Inicial
-        function carregarGabarito(tipo, btnElement) {
+        function mudarAba(tipo, btnElement) {
+            abaAtual = tipo;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             if(btnElement) btnElement.classList.add('active');
+            
+            // Limpa o campo de busca ao trocar de aba
+            document.getElementById('searchInput').value = '';
+            
+            renderizarGrid(gabaritos[tipo]);
+        }
 
+        function renderizarGrid(listaQuestoes) {
             const grid = document.getElementById('grid');
             grid.innerHTML = '';
 
-            gabaritos[tipo].forEach(q => {
+            if (listaQuestoes.length === 0) {
+                grid.innerHTML = '<div class="no-results">Nenhuma questão encontrada com esse termo.</div>';
+                return;
+            }
+
+            listaQuestoes.forEach(q => {
                 const card = document.createElement('div');
                 card.className = 'question-card';
                 card.onclick = () => abrirModal(q);
                 
                 card.innerHTML = `
-                    <div class="q-num">${q.numero}</div>
+                    <div class="q-num">Q. ${q.numero}</div>
                     <div class="q-ans">${q.resposta}</div>
                 `;
                 grid.appendChild(card);
             });
         }
 
+        // Sistema de Filtro
+        function filtrarQuestoes() {
+            const termo = document.getElementById('searchInput').value.toLowerCase();
+            const questoesFiltradas = gabaritos[abaAtual].filter(q => 
+                q.numero.includes(termo) || 
+                q.enunciado.toLowerCase().includes(termo) || 
+                q.alternativas.toLowerCase().includes(termo)
+            );
+            
+            renderizarGrid(questoesFiltradas);
+        }
+
         // Sistema de Modal
         function abrirModal(q) {
-            document.getElementById('modal-title').innerText = \`Questão \${q.numero}\`;
+            document.getElementById('modal-title').innerText = `Questão ${q.numero}`;
             document.getElementById('modal-enunciado').innerText = q.enunciado;
             
             const altFormatted = q.alternativas.split(/([A-E]\))/).filter(s => s.trim() !== '');
@@ -1163,13 +1209,13 @@ RESPOSTA CORRETA: D
             for(let i=0; i<altFormatted.length; i+=2) {
                 if(altFormatted[i+1]) {
                     const isCorrect = altFormatted[i].includes(q.resposta);
-                    const cor = isCorrect ? 'style="color: var(--correct); font-weight:bold;"' : '';
-                    altsHtml += \`<p \${cor}>\${altFormatted[i]} \${altFormatted[i+1]}</p>\`;
+                    const cor = isCorrect ? 'style="color: var(--correct); font-weight:bold; background-color: #f0fdf4;"' : '';
+                    altsHtml += `<p ${cor}><strong>${altFormatted[i]}</strong> ${altFormatted[i+1]}</p>`;
                 }
             }
             
             document.getElementById('modal-alternativas').innerHTML = altsHtml || q.alternativas;
-            document.getElementById('modal-resposta').innerText = \`Gabarito: \${q.resposta}\`;
+            document.getElementById('modal-resposta').innerText = `Gabarito Oficial: ${q.resposta}`;
             
             document.getElementById('modal').classList.add('active');
         }
@@ -1178,8 +1224,8 @@ RESPOSTA CORRETA: D
             document.getElementById('modal').classList.remove('active');
         }
 
-        // Init
-        carregarGabarito('humanas', document.querySelector('.tab-btn'));
+        // Inicia a aplicação na primeira aba
+        mudarAba('humanas', document.getElementById('btn-humanas'));
     </script>
 </body>
 </html>
