@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabarito - Prova Paulista 2026</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --correct: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        button.tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        button.tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .q-num {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .q-ans {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            border-radius: 12px;
+            overflow-y: auto;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .close-btn:hover { color: var(--text-color); }
+
+        .modal-header { margin-bottom: 20px; font-size: 1.2rem; color: var(--primary); font-weight: bold; border-bottom: 2px solid var(--border); padding-bottom: 10px;}
+        .modal-body p { margin-bottom: 15px; line-height: 1.6; }
+        .alternativas { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px;}
+        .alternativas p { margin-bottom: 8px; }
+        .resposta-correta { display: inline-block; padding: 8px 12px; background: #dcfce7; color: #166534; border-radius: 6px; font-weight: bold; }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.2rem; }
+            .tabs { flex-direction: column; }
+            .grid-container { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+            .modal-content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Gabarito - Prova Paulista 2026</h1>
+        <p>3ª Série Noturno - 1º Bimestre</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="carregarGabarito('humanas', this)">Ciências Humanas</button>
+        <button class="tab-btn" onclick="carregarGabarito('exatas', this)">Matemática e C. Natureza</button>
+    </div>
+
+    <div class="grid-container" id="grid">
+        </div>
+
+    <div class="modal-overlay" id="modal" onclick="fecharModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="fecharModal(event)">&times;</button>
+            <div class="modal-header" id="modal-title">Questão</div>
+            <div class="modal-body">
+                <strong>Enunciado:</strong>
+                <p id="modal-enunciado"></p>
+                <strong>Alternativas:</strong>
+                <div class="alternativas" id="modal-alternativas"></div>
+                <div class="resposta-correta" id="modal-resposta"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados Brutos da Prova
+        const dadosHumanas = `
+QUESTÃO 01
+ENUNCIADO: A inteligência artificial tem dificultado distinguir o real do fabricado...
+Sem transparência, a confiança nas informações geradas se fragiliza. Por isso, é essencial avaliar criticamente a origem, propósito e coerência dos dados.
+Considerando o modo de funcionamento da IA, é correto afirmar que essa tecnologia:
+ALTERNATIVAS:
+A) Representa automaticamente a realidade de forma precisa e factual.
+B) Substitui o papel de checagem realizado por jornalistas e pesquisadores.
+C) Combina informações para gerar criações, simulações e até falsificações.
+D) Produz apenas conteúdos neutros e originais, livres de estereótipos e distorções.
+E) Elimina a circulação de boatos validando a veracidade dos dados antes de publicá-los.
+RESPOSTA CORRETA: C
+
+QUESTÃO 02
+ENUNCIADO: Leia o Texto: As deepfakes podem ser usadas para mostrar candidatos políticos, celebridades e pessoas "comuns" fazendo algo que nunca fizeram ou dizendo algo que jamais disseram, além de tentar influenciar a opinião pública com a potencialização das fake news. Conforme a tecnologia avança, mais realista os conteúdos se tornam, dificultando ainda mais para uma pessoa identificar se tal conteúdo é real ou falso.
+Segundo o texto, a incapacidade de identificar a veracidade dos conteúdos em meio a deepfakes favorece:
+ALTERNATIVAS:
+A) Aumento da vulnerabilidade à manipulação e redução da credibilidade atribuída às informações.
+B) Melhoria da compreensão das mensagens digitais e fortalecimento dos processos de interpretação.
+C) Restrição imediata da circulação de conteúdos falsos e eliminação da necessidade de verificação crítica.
+D) Ampliação das experiências digitais estéticas e manutenção da confiança coletiva sem alterações relevantes.
+E) Neutralização dos efeitos das manipulações visuais e preservação da estabilidade na formação de opiniões.
+RESPOSTA CORRETA: A
+
+QUESTÃO 03
+ENUNCIADO: Observe o quadrinho. (Quadrinho de Rafael Corrêa - "Mas seria perfeito se fosse verdade"). A fala evidencia um mecanismo típico da pós-verdade, pois mostra que:
+ALTERNATIVAS:
+A) Opiniões pessoais passam a coincidir integralmente com os fatos apresentados.
+B) Emoções e crenças passam a superar os fatos na distinção entre o real e o artificial.
+C) Desejos individuais não influenciam na leitura dos acontecimentos e das informações.
+D) Percepções momentâneas dependem exclusivamente da verificação das informações.
+E) Crenças e dados confirmados possuem o mesmo peso na interpretação da informação.
+RESPOSTA CORRETA: B
+
+QUESTÃO 04
+ENUNCIADO: No debate sobre a circulação de imagens manipuladas, a responsabilidade ética não fica apenas com quem compartilha, porque:
+ALTERNATIVAS:
+A) Encargos sobre o controle da informação são irrelevantes para quem participa da circulação digital.
+B) Atores envolvidos desde a criação até a distribuição participam do processo e do fluxo informacional.
+C) Deepfakes circulam por vários ambientes digitais e dependem apenas do usuário para serem verificadas.
+D) Algoritmos de moderação têm papel na filtragem e inibem a circulação de qualquer conteúdo adulterado.
+E) Plataformas e governos assumem toda a detecção de manipulações e dispensam qualquer ação do usuário.
+RESPOSTA CORRETA: B
+
+QUESTÃO 05
+ENUNCIADO: Observe a imagem e leia o texto: Vídeos de Marisa Maiô, apresentadora fictícia criada por IA, viralizaram nas redes sociais. Vídeos humorísticos produzidos por inteligência artificial combinam elementos verossímeis com exageros criativos e, embora não pretendam enganar, incentivam o público a questionar como as simulações digitais influenciam a percepção do real. Considerando essa discussão, é correto afirmar que esses conteúdos:
+ALTERNATIVAS:
+A) Apresentam produções digitais que devem ser aceitos como descrições fiéis da realidade.
+B) Produzem humor sem provocar questionamentos sobre autenticidade ou mediação tecnológica.
+C) Constituem manipulações que devem ser tratadas apenas como desinformação e descartadas.
+D) Estimulam reflexão crítica sobre como a realidade é construída e interpretada no ambiente digital.
+E) Representam criações totalmente fictícias, sem impacto sobre percepções ou interpretações sociais.
+RESPOSTA CORRETA: D
+
+QUESTÃO 07
+ENUNCIADO: Nas narrativas míticas da Antiguidade, os fenômenos naturais eram explicados pela intervenção dos deuses (Mythos). Com o surgimento do pensamento filosófico (Logos), essa forma de compreensão foi gradualmente rejeitada, pois:
+ALTERNATIVAS:
+A) Apresenta explicações racionais baseadas em causas naturais observáveis.
+B) Reforça explicações sobrenaturais por meio de argumentos lógicos e racionais.
+C) Nega que os fenômenos naturais obedeçam a relações fixas de causa e efeito.
+D) Afirma que os deuses determinam os fenômenos mesmo quando há uso da razão.
+E) Recusa a capacidade da razão humana e defende a intervenção direta dos deuses.
+RESPOSTA CORRETA: A
+
+QUESTÃO 08
+ENUNCIADO: As interpretações de Heráclito e Parmênides sobre o Ser inauguram duas tradições opostas na filosofia grega. Uma delas concebe a realidade como essencialmente mutável, onde tudo se transforma e nada permanece idêntico a si mesmo; a outra afirma a imutabilidade e a unidade do Ser, considerando a mudança uma ilusão dos sentidos. Com base nessas concepções:
+ALTERNATIVAS:
+A) Heráclito e Parmênides concebem a mudança como fundamento central para compreender o real.
+B) Parmênides concebe o Ser como múltiplo e mutável, enquanto Heráclito defende a unidade e a permanência do Ser.
+C) Heráclito afirma que o Ser é fixo e não muda, enquanto Parmênides defende que a realidade está sempre se transformando.
+D) Heráclito afirma mudança constante e a mutabilidade, enquanto Parmênides defende a unidade e a imutabilidade do Ser.
+E) Parmênides considera a mudança o elemento central para compreender a realidade, enquanto Heráclito defende a imutabilidade do Ser.
+RESPOSTA CORRETA: D
+
+QUESTÃO 09
+ENUNCIADO: No século V a.C., com a consolidação da democracia em Atenas, os sofistas ganharam destaque ao ensinar técnicas de argumentação. Como as decisões políticas eram tomadas diretamente pelos cidadãos nas assembleias, a retórica tornou-se um saber essencial para participar e influenciar os debates públicos. O contexto apresentado se relaciona à retórica na Grécia Antiga:
+ALTERNATIVAS:
+A) Pois as decisões eram tomadas por governantes em assembleias fechadas, sem participação direta dos cidadãos.
+B) Pois dependia de representantes eleitos para falar em nome da população, como ocorre nas democracias modernas.
+C) Porque, numa democracia direta, cabia aos cidadãos argumentar publicamente os assuntos discutidos nas assembleias.
+D) Porque os políticos da pólis falavam em nome do povo e decidiam por ele, como fazem os parlamentares contemporâneos.
+E) Porque formava oradores profissionais destinados a ocupar cargos fixos de representação popular no lugar dos cidadãos comuns.
+RESPOSTA CORRETA: C
+
+QUESTÃO 10
+ENUNCIADO: Leia o texto: "Sou mais sábio do que este homem; pois nenhum de nós sabe coisa alguma de valor, mas ele pensa que sabe alguma coisa, enquanto eu, não sabendo, tampouco penso que sei." (Platão, Apologia de Sócrates, 21d). O trecho expressa um princípio central do método socrático ao indicar que o conhecimento:
+ALTERNATIVAS:
+A) Depende da persuasão como critério de validade.
+B) Decorre da autoridade daquele que domina a retórica.
+C) Resulta da aceitação das opiniões mais difundidas na pólis.
+D) Inicia pelo reconhecimento crítico dos limites do próprio saber.
+E) Consiste na transmissão de verdades estabelecidas pela tradição.
+RESPOSTA CORRETA: D
+
+QUESTÃO 11
+ENUNCIADO: Analise a tirinha (A alegoria da caverna em quadrinhos - Maurício de Sousa). Observe a tirinha, que faz referência ao mito da caverna, narrado por Platão, no qual prisioneiros tomam sombras projetadas na parede como se fossem a própria realidade.
+ALTERNATIVAS:
+A) A realidade política da pólis.
+B) A verdade absoluta (aletheia).
+C) As formas perfeitas e imutáveis.
+D) O conhecimento racional (episteme).
+E) O mundo sensível e a opinião (doxa).
+RESPOSTA CORRETA: E
+
+QUESTÃO 12
+ENUNCIADO: Segundo Platão, apenas aqueles que alcançam o conhecimento do "Bem" podem governar de modo justo. Por isso, ele defende uma educação longa e rigorosa para formar o governante ideal, o chamado rei-filósofo. A relação entre educação e política, nessa perspectiva, indica que:
+ALTERNATIVAS:
+A) O saber técnico permite ao governante manter a ordem política estável.
+B) A educação prática permite ao governante atuar apenas no campo econômico.
+C) O acesso ao poder permite governar sem necessidade de formação intelectual.
+D) O domínio da retórica permite ao governante convencer e controlar a população.
+E) A formação filosófica permite ao governante agir segundo a justiça e o bem comum.
+RESPOSTA CORRETA: E
+
+QUESTÃO 13
+ENUNCIADO: Na pintura Escola de Atenas, Platão aponta para o alto, enquanto Aristóteles estende a mão em direção ao mundo concreto, indicando sua valorização da experiência sensível. Essa postura relaciona-se à sua classificação dos tipos de conhecimento. O conhecimento teorético busca a verdade universal e a essência dos seres. Esse tipo de conhecimento caracteriza-se por:
+ALTERNATIVAS:
+A) Regular racionalmente a ação moral dos indivíduos.
+B) Explicar racionalmente a natureza e seus princípios.
+C) Transmitir racionalmente costumes e tradições sociais.
+D) Persuadir racionalmente os cidadãos no espaço político.
+E) Orientar racionalmente a produção de objetos materiais.
+RESPOSTA CORRETA: B
+
+QUESTÃO 14
+ENUNCIADO: Para Aristóteles, toda ação humana busca algum bem, e o bem supremo é a felicidade (eudaimonia). Essa realização depende tanto das escolhas pessoais quanto da vida organizada na cidade, pois o ser humano vive como indivíduo e como cidadão. A partir dessa concepção, a relação entre ética e política é:
+ALTERNATIVAS:
+A) A ética orienta as ações individuais, e a política dirige a vida religiosa e os cultos da cidade.
+B) A ética orienta as ações individuais, e a política organiza as atividades econômicas da cidade.
+C) A ética orienta as ações individuais, e a política orienta a vida coletiva visando ao bem comum.
+D) A ética orienta as ações individuais, e a política administra os interesses particulares dos governantes.
+E) A ética orienta as ações individuais, e a política regula a preservação das tradições culturais da cidade.
+RESPOSTA CORRETA: C
+
+QUESTÃO 16
+ENUNCIADO: Émile Durkheim define os fatos sociais como fenômenos exteriores ao indivíduo, dotados de poder coercitivo e de caráter geral na sociedade. Para o autor, eles constituem a base científica para compreender como a sociedade funciona e se mantém coesa. A partir desse conceito, a função dos fatos sociais na promoção da coesão social consiste em:
+ALTERNATIVAS:
+A) Identificar o conjunto de leis que regem os tribunais e as instituições políticas.
+B) Manifestar seus arranjos a partir de vivências pessoais e não de padrões coletivos.
+C) Importar normas de outras sociedades, alheias ao contexto cultural dos indivíduos.
+D) Definir comportamentos e condutas individuais como referência para a ordem social.
+E) Mostrar que regras, crenças e instituições promovem a convivência social organizada.
+RESPOSTA CORRETA: E
+
+QUESTÃO 17
+ENUNCIADO: Para Durkheim, a anomia é um estado de enfraquecimento ou ausência de normas e regras sociais claras capazes de orientar e regular as relações entre indivíduos, grupos e instituições. Esse estado pode levar a processos de desintegração social, resultando em conflitos, crimes etc. Desta forma, o estado de anomia pode ser causado por:
+ALTERNATIVAS:
+A) Presença de agentes reguladores do consenso moral que integram a sociedade.
+B) Processo de padronização dos pensamentos, crenças e ideias de uma sociedade.
+C) Falta de responsabilidade dos indivíduos que não compreendem os processos sociais.
+D) Enfraquecimento das normas e instituições responsáveis pela regulação da vida social.
+E) Controle excessivo exercido pelo Estado sobre normas e regras que regulam a vida social.
+RESPOSTA CORRETA: D
+
+QUESTÃO 18
+ENUNCIADO: Segundo o sociólogo Max Weber, a ação social é toda conduta realizada por um indivíduo que considera, de forma intencional, a presença e o comportamento de outras pessoas. Para compreender o sentido dessas ações, Weber as classificou em quatro tipos ideais: ação afetiva, ação tradicional, ação racional com relação a fins e ação racional com relação a valores. A ação social tradicional acontece quando a pessoa age principalmente:
+ALTERNATIVAS:
+A) Fundamentando suas ações em emoções e sentimentos imediatos.
+B) Seguindo costumes e hábitos herdados de gerações anteriores.
+C) Calculando os meios mais eficientes para alcançar um objetivo.
+D) Atuando de acordo com valores morais ou religiosos pessoais.
+E) Recebendo influências ideológicas partidárias e políticas.
+RESPOSTA CORRETA: B
+
+QUESTÃO 19
+ENUNCIADO: Max Weber afirma que: "Dominação deve ser entendida como a probabilidade de encontrar obediência a uma ordem de determinado conteúdo, entre determinadas pessoas." (Economia e sociedade). Para esse autor, a sociedade é formada por relações em que pessoas e grupos disputam posições e recursos, e algumas conseguem fazer com que outras obedeçam. Com base nessa ideia, as relações de poder na sociedade aparecem principalmente quando os grupos:
+ALTERNATIVAS:
+A) Participam igualmente das decisões e possuem o mesmo nível de poder na sociedade.
+B) Impõem suas ordens a outros grupos e mantêm posições de vantagem na sociedade.
+C) Entram em conflito apenas em períodos eleitorais e disputas políticas na sociedade.
+D) Convivem de forma harmoniosa, sem disputar poder ou recursos na sociedade.
+E) Permanecem afastados das decisões coletivas que organizam a sociedade.
+RESPOSTA CORRETA: B
+
+QUESTÃO 20
+ENUNCIADO: Leia o trecho: "A classe que é a força material dominante da sociedade é, ao mesmo tempo, a sua força espiritual dominante. A classe que tem à sua disposição os meios da produção material dispõe também dos meios da produção espiritual." (MARX; ENGELS, A ideologia alemã). Segundo Marx, esse mecanismo é fundamental para explicar:
+ALTERNATIVAS:
+A) O caráter espontâneo da ordem social.
+B) A separação entre economia e política.
+C) O desaparecimento dos conflitos sociais.
+D) A neutralidade dos meios de comunicação.
+E) A naturalização das desigualdades sociais.
+RESPOSTA CORRETA: E
+
+QUESTÃO 21
+ENUNCIADO: Leia os textos. Texto I: "O direito nada mais é do que a vontade da classe dominante erigida em lei." Texto II: "O poder político propriamente dito é apenas o poder organizado de uma classe para a opressão de outra." (MARX; ENGELS, Manifesto Comunista). A relação entre os textos indica que, para Marx, o Estado:
+ALTERNATIVAS:
+A) Atua como mediador neutro dos conflitos entre grupos econômicos.
+B) Elimina as desigualdades sociais por meio das instituições políticas.
+C) Expressa os interesses da classe que controla os meios de produção.
+D) Expressa os interesses comuns de todas as classes sociais existentes.
+E) Representa prioritariamente os interesses da população de baixa renda.
+RESPOSTA CORRETA: C
+
+QUESTÃO 22
+ENUNCIADO: Analise a imagem (Cartaz do filme "Quero ser John Malkovich"). O cartaz apresenta várias pessoas com o mesmo rosto, sugerindo a perda da individualidade e a repetição de identidades. Nas sociedades contemporâneas, os meios de comunicação e as redes sociais difundem padrões corporais, estilos de vida e comportamentos considerados "ideais". De acordo com a interpretação da Escola de Frankfurt sobre a indústria cultural e seus efeitos na formação dos indivíduos, a situação representada está relacionada à:
+ALTERNATIVAS:
+A) Ampliação da autonomia cultural dos indivíduos na sociedade globalizada.
+B) Massificação da subjetividade promovida pela indústria cultural moderna.
+C) Formação de um pensamento crítico coletivo diante da mídia de massa.
+D) Valorização das diferenças individuais nas práticas culturais cotidianas.
+E) Formação de identidades sociais livres e criativas no espaço midiático.
+RESPOSTA CORRETA: B
+
+QUESTÃO 23
+ENUNCIADO: Quando um indivíduo questiona informações divulgadas pela mídia, busca identificar interesses econômicos por trás das mensagens e se recusa a aceitar explicações prontas, ele está exercendo:
+ALTERNATIVAS:
+A) Razão crítica.
+B) Lógica técnica.
+C) Alienação cultural.
+D) Conformismo social.
+E) Dominação ideológica.
+RESPOSTA CORRETA: A
+
+QUESTÃO 25
+ENUNCIADO: A economia brasileira mantém forte participação no comércio internacional de produtos do setor primário, como minérios, madeira, petróleo e produtos agropecuários. Considerando as cadeias produtivas relacionadas à exploração de recursos naturais e às atividades agropecuárias, um impacto socioambiental inicial associado a esse modelo de produção é:
+ALTERNATIVAS:
+A) O fortalecimento imediato da industrialização nacional, com redução das desigualdades regionais.
+B) A diminuição do consumo de recursos naturais devido ao avanço tecnológico sustentável.
+C) A eliminação dos conflitos sociais no campo em função do aumento da produtividade agrícola.
+D) A intensificação do desmatamento e da degradação do solo nas áreas de expansão produtiva.
+E) A redução da pressão ambiental causada pela exportação de matérias-primas.
+RESPOSTA CORRETA: D
+
+QUESTÃO 26
+ENUNCIADO: Leia a manchete (tensões entre países africanos em torno da construção de uma grande barragem no rio Nilo). A situação retratada evidencia que, no contexto das relações internacionais, os recursos naturais:
+ALTERNATIVAS:
+A) Garantem automaticamente cooperação e equilíbrio diplomático entre os países envolvidos.
+B) São utilizados exclusivamente para fins ambientais, sem relação com disputas de poder.
+C) Perdem importância geopolítica diante do avanço das fontes de energia renováveis.
+D) Podem se transformar em instrumentos de pressão política e conflito entre Estados.
+E) Deixam de ter valor estratégico quando estão localizados em países de baixa renda.
+RESPOSTA CORRETA: D
+
+QUESTÃO 27
+ENUNCIADO: Em um cenário marcado pela intensificação da crise climática, pela transição energética e pela crescente demanda por matérias-primas, o controle de determinados recursos naturais tornou-se um elemento central nas relações de poder entre os países. Considerando esse contexto, o domínio de recursos estratégicos está diretamente relacionado à influência geopolítica porque:
+ALTERNATIVAS:
+A) Assegura autonomia plena aos países produtores, eliminando sua dependência dos mercados internacionais.
+B) Permite que Estados utilizem esses recursos como instrumentos de pressão política, econômica e diplomática.
+C) Impede a formação de conflitos, uma vez que o acesso aos recursos ocorre de forma igualitária entre as nações.
+D) Limita os impactos ambientais apenas às áreas de extração, sem atingir as regiões consumidoras.
+E) Reduz a importância das rotas comerciais e dos territórios estratégicos nas disputas globais.
+RESPOSTA CORRETA: B
+
+QUESTÃO 28
+ENUNCIADO: O petróleo é um dos recursos naturais mais estratégicos da atualidade, pois está presente na matriz energética mundial e em inúmeros produtos da vida moderna. Seu alto valor econômico, sua distribuição desigual pelo planeta e a dependência de diversos países fazem com que esse recurso esteja no centro de disputas territoriais, conflitos armados e tensões diplomáticas. Nesse contexto, os conflitos associados ao petróleo ocorrem, principalmente, porque esse recurso:
+ALTERNATIVAS:
+A) Funciona como instrumento de poder geopolítico, influenciando alianças, guerras e decisões econômicas globais.
+B) É explorado apenas para o consumo interno dos países produtores, sem impacto internacional.
+C) Perdeu importância econômica diante da expansão das fontes de energia renováveis.
+D) Garante desenvolvimento social imediato às populações das áreas produtoras.
+E) É abundante em todos os continentes, o que elimina disputas por seu controle.
+RESPOSTA CORRETA: A
+
+QUESTÃO 29
+ENUNCIADO: Observe a imagem (disputa territorial entre Guiana e Venezuela - região do Essequibo e Bloco de Petróleo Stabroek). Acidentes, descobertas e exploração de hidrocarbonetos em áreas marítimas frequentemente intensificam tensões entre Estados por limites territoriais e direitos de exploração. Nesse contexto, a principal causa da disputa mostrada na imagem está associada a:
+ALTERNATIVAS:
+A) Reivindicações relativas a direitos de navegação comercial em rotas de cabotagem entre os países da região.
+B) Diferenças culturais e étnicas entre populações fronteiriças que reivindicam autonomia administrativa sobre a área.
+C) Competição pelo acesso e pelos direitos de exploração de reservas petrolíferas localizadas na zona marítima disputada.
+D) Elevação do nível do mar provocada por mudanças climáticas, que teria modificado a linha de costa e gerado incertezas fronteiriças.
+E) Reorganização administrativa interna (divisão de estados/províncias) do país que alegadamente detém o controle do território continental.
+RESPOSTA CORRETA: C
+
+QUESTÃO 30
+ENUNCIADO: Observe a imagem. Acidentes envolvendo petróleo, como os registrados no Golfo do México e no delta do Níger, revelam que a exploração desse recurso pode gerar impactos socioambientais profundos. Além de comprometer ecossistemas, esses eventos afetam especialmente populações vulneráveis que dependem dos recursos naturais para sua sobrevivência. Considerando esses aspectos, qual é um dos principais efeitos socioambientais associados a esse tipo de desastre?
+ALTERNATIVAS:
+A) Aumento do potencial turístico dessas regiões, devido ao interesse ambiental gerado pelos desastres.
+B) Geração de prejuízos econômicos apenas temporários, sem danos significativos à biodiversidade local.
+C) Restrição dos impactos às áreas diretamente afetadas, sem comprometer atividades econômicas de populações próximas.
+D) Recuperação ambiental rápida e completa, uma vez que os ecossistemas possuem alta capacidade de regeneração após o derramamento.
+E) Poluição de ecossistemas marinhos e terrestres, perda de biodiversidade e impactos sociais que atingem diretamente comunidades humanas.
+RESPOSTA CORRETA: E
+
+QUESTÃO 31
+ENUNCIADO: Após desastres envolvendo petróleo, como o do Golfo do México, medidas emergenciais costumam ser adotadas para tentar reduzir os danos socioambientais. Contudo, nem todas são igualmente eficazes. Entre as ações imediatas que auxiliam na mitigação dos impactos, pode-se destacar:
+ALTERNATIVAS:
+A) Dispersão mecânica e química do petróleo, recolhimento de resíduos e resgate da fauna atingida.
+B) Incentivo ao consumo de combustíveis fósseis como forma de estabilizar o mercado internacional.
+C) Retirada da população local para áreas urbanas, reduzindo o contato com o ambiente natural.
+D) Expansão de novas plataformas de exploração para compensar o petróleo perdido.
+E) Substituição total do petróleo por fontes renováveis no curto prazo.
+RESPOSTA CORRETA: A
+
+QUESTÃO 32
+ENUNCIADO: A exploração e o comércio de fontes de energia, como petróleo e gás natural, exercem papel central na economia mundial e nas relações internacionais. A concentração dessas fontes em determinadas regiões do planeta gera dependência energética entre países importadores e exportadores, o que pode intensificar disputas geopolíticas, afetar preços globais e produzir impactos ambientais significativos. Considerando essas informações, um fator que explica os conflitos e tensões territoriais associados às fontes de energia é:
+ALTERNATIVAS:
+A) A ausência de impactos ambientais relacionados à exploração de petróleo e gás natural.
+B) A substituição completa das fontes fósseis por energias renováveis, eliminando disputas territoriais.
+C) A distribuição equilibrada das fontes energéticas entre todos os países, garantindo autonomia energética global.
+D) A redução do comércio internacional de energia devido à autossuficiência energética da maioria dos países.
+E) A concentração de recursos energéticos estratégicos em áreas específicas, gerando dependência econômica e disputas geopolíticas.
+RESPOSTA CORRETA: E
+
+QUESTÃO 33
+ENUNCIADO: Observe o gráfico (composição da matriz energética mundial). O gráfico apresenta a composição da matriz energética mundial, indicando a participação relativa de diferentes fontes no consumo total de energia. Nota-se o predomínio de fontes fósseis, como petróleo, gás natural e carvão mineral, ao mesmo tempo em que se observa a ampliação do uso de fontes renováveis. Considerando as informações do gráfico e os conhecimentos sobre a geopolítica das fontes de energia, essa configuração contribui para:
+ALTERNATIVAS:
+A) A eliminação das disputas territoriais, devido à diversificação das fontes utilizadas no mundo.
+B) A diminuição dos impactos ambientais e da dependência entre países importadores e exportadores de energia.
+C) O enfraquecimento do comércio internacional de energia, já que a maioria dos países tornou-se autossuficiente.
+D) O fortalecimento da dependência energética entre países e a intensificação de disputas econômicas e políticas em escala global.
+E) A redução dos conflitos internacionais, uma vez que o avanço das fontes renováveis garante autonomia energética aos países.
+RESPOSTA CORRETA: D
+
+QUESTÃO 35
+ENUNCIADO: Leia a tirinha (tirinha do Armandinho - "a temperatura despencou"). Na tirinha, a expressão "a temperatura despencou" é utilizada para indicar uma queda brusca na temperatura do ar. Contudo, o personagem interpreta a frase literalmente, como se algo tivesse caído ao chão. A cena brinca com essa leitura literal, mas também evidencia como percepções imediatas do tempo atmosférico fazem parte do cotidiano social. Considerando esse cenário, a queda repentina da temperatura mencionada na tirinha pode ser explicada por:
+ALTERNATIVAS:
+A) A passagem de uma frente fria, típica de variações momentâneas do tempo atmosférico, influenciada por massas de ar e condições locais.
+B) Transformações climáticas permanentes provocadas por mudanças na circulação geral da atmosfera ao longo de décadas.
+C) Mudanças estruturais no clima global, resultado da atuação exclusiva de fatores naturais como radiação solar e relevo.
+D) Oscilações térmicas que ocorrem apenas em regiões de clima temperado, não sendo características de países tropicais.
+E) Alterações sazonais previsíveis que definem o clima regional e se repetem de maneira idêntica todos os anos.
+RESPOSTA CORRETA: A
+
+QUESTÃO 36
+ENUNCIADO: Observe o Climograma. Regiões de clima equatorial apresentam temperaturas elevadas ao longo de todo o ano e altos índices de precipitação. Em algumas áreas, há um período menos chuvoso, o que pode aumentar a vulnerabilidade ambiental. O climograma acima ilustra essa dinâmica, mostrando meses em que a pluviosidade diminui enquanto as temperaturas permanecem altas. Com base no climograma e na relação entre dinâmica climática e impactos socioambientais, a prática adequada para reduzir riscos ambientais nesse período é:
+ALTERNATIVAS:
+A) Expandir áreas de cultivo durante a estação seca, aproveitando a maior incidência de radiação solar.
+B) Reduzir a fiscalização ambiental, já que a queda das chuvas diminui a formação de novos focos de calor.
+C) Reforçar estratégias de prevenção a incêndios, manejo do solo e proteção da vegetação nativa.
+D) Substituir a vegetação nativa por espécies exóticas mais resistentes à baixa umidade.
+E) Incentivar queimadas controladas para evitar o acúmulo de matéria orgânica seca.
+RESPOSTA CORRETA: C
+
+QUESTÃO 37
+ENUNCIADO: O Brasil possui bacias hidrográficas com características físicas distintas. Algumas, como a Amazônica, apresentam grande disponibilidade hídrica e baixa densidade populacional. Outras, como a do São Francisco, sustentam atividades agrícolas, urbanas e industriais em áreas de clima semiárido, exigindo maior controle e regulação do uso da água. Essa diversidade indica que a gestão hídrica deve considerar a:
+ALTERNATIVAS:
+A) Independência entre fatores naturais e sociais na definição das políticas de uso da água.
+B) Uniformidade climática do país, que permite estratégias de gestão idênticas entre as bacias.
+C) Exploração máxima dos rios com maior vazão, garantindo equilíbrio automático entre as regiões.
+D) Quantidade de água disponível como único fator relevante para o planejamento e tomada de decisão.
+E) Necessidade de políticas efetivas, ajustadas às condições socioambientais específicas de cada bacia.
+RESPOSTA CORRETA: E
+
+QUESTÃO 38
+ENUNCIADO: Um município localizado em área de encostas registrou, após um período de chuvas intensas, diversos deslizamentos de terra que destruíram moradias e bloquearam vias de transporte. Dados da Defesa Civil apontaram que grande parte das áreas afetadas havia passado por intenso desmatamento para ocupação urbana. Com base nessas informações, a hipótese mais adequada para explicar o agravamento dos deslizamentos é que:
+ALTERNATIVAS:
+A) A ocorrência dos deslizamentos deveu-se exclusivamente ao volume de chuvas, sem relação com as transformações na cobertura vegetal.
+B) O relevo acidentado do município foi o único responsável pelos deslizamentos, independentemente das alterações ambientais.
+C) A retirada da vegetação deixou o solo mais exposto à ação da chuva, intensificando os processos erosivos.
+D) A baixa qualidade das construções nas áreas afetadas foi o principal fator associado aos deslizamentos.
+E) O desmatamento reduziu a infiltração da água da chuva no solo, diminuindo os riscos de erosão.
+RESPOSTA CORRETA: C
+
+QUESTÃO 39
+ENUNCIADO: Observe a imagem. A imagem representa uma área com vegetação formada por árvores espaçadas, arbustos e gramíneas, adaptada a duas estações bem definidas: uma seca e outra chuvosa, solos pobres e ácidos, com raízes profundas e casca espessa. Com base nessas características, o bioma ilustrado é o(a):
+ALTERNATIVAS:
+A) Floresta Temperada.
+B) Floresta Boreal.
+C) Deserto Frio.
+D) Savana.
+E) Tundra.
+RESPOSTA CORRETA: D
+
+QUESTÃO 41
+ENUNCIADO: Leia os textos abaixo. Texto I: O bioma se caracteriza por apresentar vegetação xerófita composta por gramíneas, arbustos, cactos e suculentas, todos adaptados à baixa disponibilidade de água. O clima quente e de chuvas irregulares torna o ambiente vulnerável à seca e à erosão natural. Texto II: O bioma caracteriza-se por árvores altas e grande abundância de epífitas, como cipós, bromélias e trepadeiras, favorecidas pela elevada umidade e pela ausência de secas marcadas. Entre as principais ameaças estão a fragmentação causada pela urbanização e pela agricultura. Nos textos acima, são apresentados aspectos de dois biomas brasileiros, respectivamente, denominados:
+ALTERNATIVAS:
+A) Amazônia e Pantanal.
+B) Pampa e Mata Atlântica.
+C) Cerrado e Amazônia.
+D) Caatinga e Mata Atlântica.
+E) Pantanal e Amazônia.
+RESPOSTA CORRETA: D
+
+QUESTÃO 42
+ENUNCIADO: Durante uma aula sobre recursos naturais, a professora apresentou aos estudantes um levantamento recente sobre o desmatamento no Brasil em 2024. Os dados mostravam que, ao longo do ano passado, a área média desmatada por dia no país foi de 3.403 hectares. O relatório também destacava que, pelo segundo ano consecutivo, o Cerrado foi o bioma mais afetado. A principal causa do desmatamento no Brasil é de origem:
+ALTERNATIVAS:
+A) Natural, decorrente de combustão espontânea da vegetação durante períodos prolongados de seca.
+B) Humana, ligada ao uso do fogo para abertura de áreas destinadas à agropecuária.
+C) Climática, decorrente exclusivamente do aumento das temperaturas globais.
+D) Geológica, associada ao aquecimento do solo por processos vulcânicos.
+E) Biológica, decorrente do calor liberado durante a decomposição acelerada da matéria orgânica.
+RESPOSTA CORRETA: B
+
+QUESTÃO 43
+ENUNCIADO: Leia o trecho da reportagem: "COMPREENDER A REGENERAÇÃO NATURAL DA CANTAREIRA APERFEIÇOA O MANEJO E A RESTAURAÇÃO FLORESTAL". Estudo inventariou árvores do Parque Estadual da Cantareira que haviam sido desmatados para a instalação de torres de energia elétrica. A pesquisa buscou compreender o processo de regeneração natural em áreas que sofreram a intervenção humana. Esse processo gradual de transformação do ambiente, resultante da substituição progressiva de comunidades biológicas, é chamado de:
+ALTERNATIVAS:
+A) Regeneração de ecossistema.
+B) Manutenção de biodiversidade.
+C) Recuperação gradual.
+D) Sucessão ecológica.
+E) Processo ecológico.
+RESPOSTA CORRETA: D
+
+QUESTÃO 44
+ENUNCIADO: As Áreas de Preservação Permanente (APPs) são áreas protegidas, cobertas ou não por vegetação nativa, com funções ambientais essenciais para o equilíbrio dos ecossistemas e para o bem-estar humano. Nesse contexto, as APPs contribuem para a oferta de serviços ecossistêmicos como a:
+ALTERNATIVAS:
+A) Ampliação de áreas residenciais, desenvolvimento de infraestrutura e criação de parques urbanos.
+B) Proteção de nascentes, prevenção de erosão e manutenção de corredores ecológicos.
+C) Extração de minérios, abertura de canais artificiais e eliminação de vegetação nativa.
+D) Construção de estradas, preservação de áreas urbanas e expansão agrícola.
+E) Produção de alimentos, instalação de indústrias e desmatamento controlado.
+RESPOSTA CORRETA: B
+
+QUESTÃO 45
+ENUNCIADO: Os ecossistemas apresentam equilíbrio dinâmico, que pode ser alterado por mudanças nas condições do ambiente e na composição das comunidades de seres vivos. Essas alterações podem afetar a distribuição das espécies e o funcionamento das cadeias alimentares. Assinale a alternativa que classifica corretamente fatores que influenciam o equilíbrio dos ecossistemas.
+ALTERNATIVAS:
+A) Predadores, produtores e decompositores são fatores bióticos, enquanto luz, água e temperatura são fatores abióticos que interferem no equilíbrio dos ecossistemas.
+B) Apenas os fatores bióticos, como predadores e decompositores, influenciam o equilíbrio dos ecossistemas, sem interferência do ambiente físico.
+C) Apenas os fatores abióticos, como luz e temperatura, determinam o equilíbrio dos ecossistemas, independentemente dos seres vivos.
+D) Luz, água e temperatura são fatores bióticos, enquanto predadores e produtores são fatores abióticos do ambiente.
+E) Fatores bióticos e abióticos influenciam o equilíbrio dos ecossistemas sem interação direta entre os seres vivos e as condições do ambiente.
+RESPOSTA CORRETA: A
+
+QUESTÃO 47
+ENUNCIADO: No início do século XIX, John Dalton propôs um modelo para explicar a constituição da matéria e a formação das substâncias a partir de partículas elementares chamadas átomos. Considere a figura que representa diferentes tipos de átomos segundo o modelo de Dalton. Com base nas ideias de Dalton sobre matéria e constituição das substâncias, podemos afirmar que:
+ALTERNATIVAS:
+A) A substância A é composta, pois toda substância formada por duas partículas é necessariamente composta.
+B) A substância B é simples, pois contém mais de um átomo, independentemente do tipo.
+C) A substância A é simples, pois é formada por átomos iguais, enquanto a substância B é composta.
+D) Ambas as substâncias são simples, pois o modelo de Dalton não diferencia elementos de compostos.
+E) Ambas as substâncias são compostas, já que a presença de mais de um átomo sempre caracteriza um composto.
+RESPOSTA CORRETA: C
+
+QUESTÃO 48
+ENUNCIADO: Analise a afirmação: "O átomo de um elemento X possui número atômico 12 e número de massa 25. Considerando o modelo moderno da estrutura atômica, a maior parte do volume do átomo é ocupada por elétrons, que se distribuem na eletrosfera." A partir dessas informações, podemos afirmar que:
+ALTERNATIVAS:
+A) O átomo possui 12 prótons, 12 nêutrons e 25 elétrons, distribuídos uniformemente na massa positiva.
+B) O átomo possui 12 prótons, 13 nêutrons e 12 elétrons, e a concentração de carga positiva no núcleo.
+C) O átomo possui 13 prótons, 12 nêutrons e 12 elétrons, pois o número de massa determina o número de prótons.
+D) O átomo possui 25 prótons, 12 nêutrons e 13 elétrons, e o núcleo ocupa a maior parte do volume atômico.
+E) O átomo possui 12 prótons, 25 nêutrons e 12 elétrons, pois o número de massa corresponde apenas à quantidade de nêutrons presentes no núcleo.
+RESPOSTA CORRETA: B
+
+QUESTÃO 49
+ENUNCIADO: Os fogos de artifício produzem diferentes cores devido às transições eletrônicas que ocorrem nos átomos dos sais metálicos presentes em sua composição. Segundo a teoria, Rutherford não conseguia explicar por que os elétrons não perdiam energia ao orbitar o núcleo, nem porque diferentes elementos produziam diferentes cores de luz quando aquecidos. A partir dessa limitação, Bohr propôs um novo modelo, baseado em postulados que explicam o salto dos elétrons entre níveis de energia e a emissão de luz. Com base no modelo de Bohr e em seus postulados, a alternativa que melhor representa essa contribuição é:
+ALTERNATIVAS:
+A) Os elétrons só podem ocupar órbitas definidas com energias específicas; ao retornarem de um nível mais alto para outro mais baixo, liberam energia na forma de luz, explicando os diferentes espectros.
+B) Os elétrons movem-se ao redor do núcleo em trajetórias aleatórias, variando continuamente suas energias, o que explica as cores observadas nos fogos de artifício.
+C) Cada elétron ocupa qualquer distância em relação ao núcleo, desde que absorva energia suficiente, não havendo níveis fixos ou quantizados.
+D) Os elétrons encontram-se espalhados em uma nuvem probabilística ao redor do núcleo, sendo impossível definir suas energias ou suas posições, o que justifica o brilho das substâncias aquecidas.
+E) Os elétrons permanecem sempre no estado fundamental e não podem mudar de nível, pois qualquer variação faria com que o átomo se tornasse instável.
+RESPOSTA CORRETA: A
+
+QUESTÃO 50
+ENUNCIADO: As baterias de íons de lítio são amplamente utilizadas em dispositivos eletrônicos devido à sua alta eficiência. O lítio (Li), presente nessas baterias, é um metal alcalino com número atômico 3. A posição do lítio na Tabela Periódica está relacionada à sua configuração eletrônica, que segue o modelo de Linus Pauling. Com base nessas informações, qual é a distribuição eletrônica completa do lítio e em qual grupo e período ele se encontra na Tabela Periódica?
+ALTERNATIVAS:
+A) 1p² 2p¹; grupo 1 e período 2.
+B) 1s¹ 2p²; grupo 2 e período 2.
+C) 1p² 2p¹; grupo 2 e período 2.
+D) 1s¹ 3s²; grupo 1 e período 3.
+E) 1s² 2s¹; grupo 1 e período 2.
+RESPOSTA CORRETA: E
+
+QUESTÃO 51
+ENUNCIADO: Considerando a Tabela Periódica e suas propriedades, observe o exemplo com alguns elementos químicos em destaque (Fe, Na, Au, Ra, C, F). Analisando os elementos químicos acima, podemos dizer que:
+ALTERNATIVAS:
+A) O ferro (Fe) apresenta maior raio atômico e energia de ionização em relação ao carbono (C).
+B) O sódio (Na) apresenta menor raio atômico e maior energia de ionização em relação ao flúor (F).
+C) O ouro (Au) apresenta menor raio atômico e maior energia de ionização em relação ao ferro (Fe).
+D) O rádio (Ra) apresenta maior raio atômico e menor energia de ionização em relação ao flúor (F).
+E) O carbono (C) apresenta maior raio atômico e maior energia de ionização em relação ao rádio (Ra).
+RESPOSTA CORRETA: D
+`;
+
+        const dadosExatas = `
+QUESTÃO 01
+ENUNCIADO: Imagine que você está participando de uma feira de profissões e encontra um estande com a seguinte informação: "Cerca de 40% das habilidades exigidas hoje no mercado de trabalho devem mudar até 2030. As empresas buscam profissionais com competências cognitivas, tecnológicas e sociais." Com base nessa informação, qual habilidade será mais valorizada para quem deseja empreender e se manter competitivo nesse cenário?
+ALTERNATIVAS:
+A) Capacidade de memorizar procedimentos técnicos sem necessidade de atualização.
+B) Pensamento analítico e criativo para resolver problemas complexos.
+C) Resistência a mudanças e manutenção de métodos tradicionais.
+D) Foco exclusivo em habilidades manuais, sem integração tecnológica.
+E) Evitar colaboração, priorizando apenas tarefas individuais.
+RESPOSTA CORRETA: B
+
+QUESTÃO 02
+ENUNCIADO: Um grupo de jovens percebeu que, na sua comunidade, pequenos produtores locais têm dificuldade para divulgar seus produtos e alcançar novos clientes. Para resolver esse problema, eles criaram um aplicativo que conecta consumidores diretamente aos produtores, permitindo compras online e entregas agendadas. Além disso, planejam incluir dicas de consumo consciente e informações sobre a origem dos produtos para atrair um público engajado. Com base nessa situação, qual característica empreendedora está mais evidente na atitude do grupo?
+ALTERNATIVAS:
+A) Capacidade de assumir riscos financeiros elevados para garantir retorno rápido.
+B) Planejamento estratégico voltado à melhoria contínua do negócio.
+C) Criação de oportunidades a partir da identificação de um problema.
+D) Foco exclusivo na obtenção de lucro com a iniciativa.
+E) Organização rígida de processos internos sem considerar a interação com o público.
+RESPOSTA CORRETA: C
+
+QUESTÃO 03
+ENUNCIADO: Durante um levantamento sobre negócios presentes na comunidade, três empreendimentos chamaram a atenção dos estudantes: Uma pequena horta familiar que cultiva e vende verduras; Uma marcenaria que fabrica móveis sob medida; Uma padaria que comercializa pães e bolos diariamente. A classificação que representa o setor econômico de atuação dos empreendimentos horta, marcenaria e padaria, respectivamente é:
+ALTERNATIVAS:
+A) Setor primário; setor secundário e setor terciário.
+B) Setor secundário; setor terciário e setor primário.
+C) Setor terciário; setor primário e setor secundário.
+D) Setor primário; setor terciário e setor secundário.
+E) Setor secundário; setor primário e setor terciário.
+RESPOSTA CORRETA: A
+
+QUESTÃO 04
+ENUNCIADO: Um grupo de estudantes decidiu criar um projeto empreendedor baseado na metodologia de Aprendizagem Baseada em Projetos (ABP). Eles têm como objetivo desenvolver um serviço voltado para saúde e bem-estar. Antes de iniciar a execução, o grupo precisa organizar as etapas do projeto para garantir que tudo seja realizado dentro do prazo e com qualidade. Uma característica essencial de projeto empreendedor é aquela que afirma que um projeto é um(a):
+ALTERNATIVAS:
+A) processo contínuo, sem prazo definido, que visa manter operações rotineiras.
+B) esforço temporário, com início e fim definidos, realizado para criar um produto, serviço ou resultado específico.
+C) atividade improvisada, sem planejamento, que depende apenas da criatividade do grupo.
+D) ação permanente, voltada para manter a estabilidade de um negócio já existente.
+E) iniciativa sem etapas organizadas, que ocorre de forma espontânea e sem objetivos claros.
+RESPOSTA CORRETA: B
+
+QUESTÃO 05
+ENUNCIADO: Imagine que um grupo de jovens empreendedores deseja abrir uma cafeteria em seu bairro. Antes de investir, eles decidem realizar uma pesquisa de mercado para entender melhor o público e as tendências locais. Durante a pesquisa, eles coletaram os seguintes dados: 65% dos entrevistados afirmaram consumir café diariamente; 40% disseram preferir opções sustentáveis, como copos reutilizáveis; Muitos relataram interesse por ambientes que ofereçam experiências diferenciadas, como música ao vivo. Com base nessas informações, qual seria a principal função da pesquisa de mercado para esse grupo?
+ALTERNATIVAS:
+A) Definir o preço exato que será cobrado por cada produto.
+B) Identificar oportunidades e preferências do público para orientar decisões estratégicas.
+C) Garantir que não haverá concorrência no bairro.
+D) Determinar a quantidade exata de clientes que irão comprar todos os dias.
+E) Assegurar que o negócio terá lucro imediato após a abertura.
+RESPOSTA CORRETA: B
+
+QUESTÃO 06
+ENUNCIADO: Uma pequena marca de cosméticos naturais realizou uma pesquisa de mercado e identificou que seus consumidores valorizam produtos veganos, embalagens reutilizáveis e preços acessíveis. Apesar dos dados coletados, a equipe percebeu que ainda não compreende profundamente quem é o cliente ideal — suas motivações, dores, expectativas e hábitos de consumo. Para desenvolver campanhas e produtos mais alinhados às necessidades reais, o time decidiu utilizar uma ferramenta capaz de aprofundar o entendimento sobre esse consumidor. Com base na situação, qual ferramenta melhor atende a esse objetivo?
+ALTERNATIVAS:
+A) Pesquisa de mercado.
+B) Público-alvo.
+C) Persona.
+D) Segmentação demográfica.
+E) Análise de tendências.
+RESPOSTA CORRETA: C
+
+QUESTÃO 07
+ENUNCIADO: Na aula de Empreendedorismo, o professor pediu para a turma imaginar um pequeno negócio perto da escola. Depois, perguntou: "O que esse negócio oferece de especial para atrair os clientes da escola?". Essa pergunta está relacionada principalmente a qual parte do modelo de negócios?
+ALTERNATIVAS:
+A) Segmento de clientes.
+B) Proposta de valor.
+C) Canais.
+D) Fontes de receita.
+E) Atividades.
+RESPOSTA CORRETA: B
+
+QUESTÃO 09
+ENUNCIADO: As imagens abaixo representam algumas células do corpo humano. Diversos tipos de células apresentam formatos bastante distintos entre si, mesmo pertencendo ao mesmo organismo. Essa variedade de formas ocorre porque cada célula:
+ALTERNATIVAS:
+A) combina a rigidez da membrana plasmática com microtúbulos especializados, responsáveis por formar projeções locomotoras.
+B) apresenta uma combinação fixa de proteínas de membrana, suficientes para sustentar sua forma independente do citoesqueleto.
+C) mantém a integridade de suas organelas por meio dos filamentos intermediários, o que impede alterações na forma ao longo do tempo.
+D) possui variações nos componentes da membrana plasmática, que, por serem rígidos, determinam formatos específicos e pouco modificáveis.
+E) utiliza a estrutura flexível da membrana plasmática em interação com os filamentos de actina do córtice celular, que moldam e ajustam sua superfície.
+RESPOSTA CORRETA: E
+
+QUESTÃO 10
+ENUNCIADO: Pesquisadores analisaram fibras musculares de indivíduos sedentários e de atletas submetidos a treinamento contínuo de resistência aeróbica. Por meio de microscopia eletrônica, observaram que as células musculares dos atletas apresentavam núcleo maior, maior quantidade de ribossomos, retículo endoplasmático rugoso mais desenvolvido e maior número de mitocôndrias em comparação com as células de indivíduos sedentários. As características observadas nas células musculares de indivíduos que praticam exercício contínuo indicam que essas células:
+ALTERNATIVAS:
+A) concentram-se na eliminação de resíduos celulares, sem alterar a produção de proteínas ou energia.
+B) mantêm capacidade de produção de proteínas e energia, favorecendo a adaptação ao esforço contínuo.
+C) dispõe de ribossomos e mitocôndrias em quantidade mínima, dependendo de moléculas prontas do sangue.
+D) apresentam redução do número de organelas, indicando menor necessidade de síntese proteica e energética.
+E) possuem redução na atividade metabólica e utilizam energia principalmente para armazenamento.
+RESPOSTA CORRETA: B
+
+QUESTÃO 11
+ENUNCIADO: Durante um estudo sobre regeneração e manutenção dos tecidos humanos, pesquisadores analisaram células submetidas a diferentes condições de estresse. Em algumas situações, observaram rompimento de lisossomos, com liberação de enzimas digestivas que levaram à degradação progressiva das estruturas celulares, acompanhada de inflamação local. Em outros casos, as células apresentaram sinais internos de dano, levando as mitocôndrias a liberar citocromo c, ativando uma cascata de proteínas que resultou na fragmentação controlada da célula em vesículas, posteriormente removidas por células vizinhas. Os processos celulares descritos diferenciam-se porque:
+ALTERNATIVAS:
+A) a autólise é um processo não programado, associado à ruptura dos lisossomos e possível inflamação, enquanto a apoptose é um processo programado mediado pela ação das mitocôndrias, sem provocar inflamação.
+B) na autólise as mitocôndrias liberam citocromo c para ativar caspases, enquanto na apoptose os lisossomos são as únicas organelas responsáveis pela digestão celular.
+C) a apoptose ocorre apenas em situações patológicas, enquanto a autólise é um mecanismo essencial de controle do número de células do organismo.
+D) ambos os processos são programados pela célula e resultam na ruptura total da membrana plasmática, causando inflamação nos tecidos.
+E) a velocidade com que a célula é destruída é diferente, sendo ambos processos funcionalmente semelhantes.
+RESPOSTA CORRETA: A
+
+QUESTÃO 12
+ENUNCIADO: Durante uma corrida, a temperatura corporal do atleta aumenta devido à intensa atividade muscular. Para evitar o superaquecimento, o organismo ativa mecanismos como a produção de suor e a dilatação dos vasos sanguíneos da pele. Esses ajustes ocorrem graças à interação coordenada entre diferentes níveis de organização biológica. Nesse contexto, a manutenção da homeostase depende principalmente de que:
+ALTERNATIVAS:
+A) as células musculares aumentem sua atividade metabólica, permitindo que o suor evapore mais rapidamente.
+B) os tecidos corporais funcionem de forma isolada, reduzindo a necessidade de coordenação com outros sistemas.
+C) os órgãos atuem de maneira independente, cada um mantendo seu próprio controle térmico.
+D) o sistema nervoso e o endócrino integrem respostas, coordenando células, tecidos e órgãos para restabelecer o equilíbrio térmico.
+E) os sistemas corporais interrompam temporariamente suas funções, priorizando apenas o resfriamento do corpo.
+RESPOSTA CORRETA: D
+
+QUESTÃO 13
+ENUNCIADO: Durante um treino intenso de futebol, Lucas percebeu que estava ficando sem fôlego e pensou: "Meu corpo deve estar precisando de mais ar!". Seu professor explicou que, para "levar ar" até os músculos, o sangue conta com células muito importantes chamadas hemácias. Com base nessa informação, qual é a principal função das hemácias no corpo humano?
+ALTERNATIVAS:
+A) Produzir energia para os músculos.
+B) Regular a pressão arterial.
+C) Transportar oxigênio pelo sangue.
+D) Eliminar gás oxigênio pelos pulmões.
+E) Produzir de massa muscular.
+RESPOSTA CORRETA: C
+
+QUESTÃO 14
+ENUNCIADO: A eritropoietina (EPO) é um hormônio produzido naturalmente pelos rins e tem a função de estimular a produção de hemácias. Em indivíduos saudáveis, a concentração de eritropoietina no sangue situa-se, em geral, entre 4 e 24 mUI/mL. No esporte, o uso ilegal de EPO sintética pode aumentar a capacidade de transporte de oxigênio no sangue, melhorando o desempenho em provas de resistência. Por esse motivo, atletas são submetidos a exames sanguíneos periódicos. A tabela a seguir apresenta a concentração de eritropoietina (EPO) no sangue de cinco atletas durante uma competição internacional. Com base na análise dos dados apresentados, quais atletas apresentam concentrações de eritropoietina que se afastam do padrão fisiológico esperado?
+ALTERNATIVAS:
+A) Apenas o atleta A.
+B) Apenas os atletas B e D.
+C) Apenas os atletas C e E.
+D) Apenas os atletas B, C, D e E.
+E) Todos os atletas analisados.
+RESPOSTA CORRETA: B
+
+QUESTÃO 15
+ENUNCIADO: Os rins desempenham papel essencial na manutenção da homeostase do organismo, atuando por meio de processos como filtração, reabsorção e secreção. Essas funções permitem regular a composição do sangue e eliminate substâncias resultantes do metabolismo celular. Entre as funções dos rins, pode-se citar que eles são responsáveis por:
+ALTERNATIVAS:
+A) regular o volume e a composição do sangue e produzir bile.
+B) manter o equilíbrio de íons no sangue e realizar trocas gasosas.
+C) regular o pH do plasma sanguíneo e produzir enzimas digestivas.
+D) excretar resíduos metabólicos e armazenar a urina antes da eliminação.
+E) eliminar substâncias tóxicas do sangue e excretar ureia, creatinina e ácido úrico.
+RESPOSTA CORRETA: E
+
+QUESTÃO 16
+ENUNCIADO: Ao sentir o cheiro de um alimento ou ouvir um som repentino, o organismo é capaz de perceber rapidamente o estímulo e reagir a ele. Esse processo depende da comunicação entre os órgãos do sentido e o sistema nervoso central. Os órgãos do sentido enviam informações ao sistema nervoso central por meio:
+ALTERNATIVAS:
+A) da circulação sanguínea, que transporta substâncias químicas até o cérebro.
+B) de impulsos nervosos conduzidos por nervos sensoriais.
+C) de hormônios liberados diretamente na medula espinal.
+D) de movimentos musculares coordenados pelo cerebelo.
+E) de reflexos automáticos controlados pelo sistema nervoso autônomo.
+RESPOSTA CORRETA: B
+
+QUESTÃO 18
+ENUNCIADO: Bruna está organizando um trabalho escolar que será apresentado para a turma. Ela escreveu o texto da apresentação, criou os slides e pediu ajuda à IA para sugerir títulos e revisar a clareza das ideias antes de mostrar para a turma. Nessa situação, o uso da IA está relacionado principalmente a:
+ALTERNATIVAS:
+A) criação automática da apresentação e dos slides.
+B) organização da comunicação e melhoria da produção do conteúdo.
+C) aplicação automática de um layout nos slides.
+D) geração de exemplos, imagens e falas para todos os slides.
+E) apoio na produção de elementos visuais, como imagens e gráficos.
+RESPOSTA CORRETA: B
+
+QUESTÃO 19
+ENUNCIADO: Um grupo de estudantes precisa preparar uma apresentação para mostrar os dados, análises e conclusões obtidas durante um experimento. Para isso, eles pretendem usar uma ferramenta de IA generativa. Como eles devem orientar a IA para isso?
+ALTERNATIVAS:
+A) Pedir que corrija todos os erros de ortografia do texto.
+B) Pedir para explicar o conteúdo teórico relacionado ao tema, mas sem considerar os dados ou análises.
+C) Pedir para resumir todo o conteúdo e criar slides automaticamente, mas sem organizar as ideias ou dados.
+D) Pedir que se baseie no roteiro e nos dados para criar um esqueleto de apresentação com a estrutura inicial dos slides.
+E) Pedir para gerar exemplos, imagens e falas para todos os slides, sem seguir o conteúdo ou a estrutura definida.
+RESPOSTA CORRETA: D
+
+QUESTÃO 20
+ENUNCIADO: Veja os títulos que a IA sugeriu para Lucas colocar em sua apresentação: 1) A importância do tema estudado e o contexto em que o problema está inserido; 2) Descrição completa do processo de coleta e análise dos dados obtidos; 3) Discussão detalhada dos resultados encontrados ao longo da pesquisa; 4) Conclusões finais e considerações sobre os impactos da solução proposta. Considerando os títulos apresentados, qual orientação Lucas deveria ter dado à IA para melhorar a organização visual dos slides?
+ALTERNATIVAS:
+A) Criar títulos curtos e claros que indiquem o tema de cada slide.
+B) Usar o mesmo título em todos os slides para manter padrão.
+C) Substituir os títulos por frases completas retiradas do texto.
+D) Manter os títulos longos para explicar todo o conteúdo.
+E) Remover os títulos e explicar todo o conteúdo oralmente.
+RESPOSTA CORRETA: A
+
+QUESTÃO 21
+ENUNCIADO: Marina deu o seguinte comando para a IA: "Crie uma apresentação sobre o tema Sistema Nervoso que preciso falar na aula." O resultado veio confuso e com informações que não ajudaram no que ela precisava. Qual comando ela deveria dar para orientar a IA a gerar um conteúdo organizado e útil?
+ALTERNATIVAS:
+A) "Crie uma apresentação com 6 slides e tópicos curtos sobre Sistema Nervoso".
+B) "Crie uma apresentação completa sobre o tema Sistema Nervoso".
+C) "Faça uma apresentação criativa e interessante sobre Sistema Nervoso".
+D) "Gere um texto longo e técnico sobre Sistema Nervoso para usar nos slides de apresentação".
+E) "Explique o tema de Sistema Nervoso de forma detalhada".
+RESPOSTA CORRETA: A
+
+QUESTÃO 22
+ENUNCIADO: Observe a imagem abaixo. Nessa imagem, o uso de efeitos gráficos foi adequado porque permitiu:
+ALTERNATIVAS:
+A) modificar o visual dos slides sem relação com a organização do conteúdo.
+B) priorizar os efeitos visuais em detrimento da informação apresentada.
+C) tornar a apresentação mais divertida, independentemente do conteúdo.
+D) chamar a atenção do público por meio do excesso de animações.
+E) destacar as principais informações da apresentação.
+RESPOSTA CORRETA: E
+
+QUESTÃO 23
+ENUNCIADO: Fernanda criou uma apresentação digital com slides no Canva, mas a professora informou que nem todos poderão acompanhar as apresentações ao mesmo tempo e, por isso, o trabalho deveria ser enviado de uma forma que outras pessoas pudessem ver tanto os slides quanto a explicação oral. Para isso, qual formato Fernanda deve usar?
+ALTERNATIVAS:
+A) Converter os slides em imagens e enviar sem explicação.
+B) Gravar apenas o áudio da explicação, sem registrar os slides.
+C) Enviar os slides em PDF, para que cada pessoa leia no seu tempo.
+D) Enviar os slides editáveis para que cada colega apresente por conta própria.
+E) Gravar a apresentação com slides e narração, gerando um vídeo para envio.
+RESPOSTA CORRETA: E
+
+QUESTÃO 24
+ENUNCIADO: Isabela organizou sua apresentação com slides bem visuais e poucos textos. Durante a apresentação, ela não leu os slides, mas usou os títulos e imagens para conduzir sua fala, conectando um slide ao outro com explicações próprias. Essa escolha indica que Isabela compreendeu que os slides devem:
+ALTERNATIVAS:
+A) substituir a fala do apresentador, trazendo todo o conteúdo escrito.
+B) servir como roteiro completo para leitura durante a apresentação.
+C) apoiar a fala, ajudando a manter a sequência e a narrativa da apresentação.
+D) conter imagens decorativas, sem relação com o conteúdo.
+E) apresentar textos longos, garantindo que nada seja esquecido.
+RESPOSTA CORRETA: C
+
+QUESTÃO 26
+ENUNCIADO: O Linalol é um composto aromático presente em perfumes florais e cítricos, utilizado pela indústria cosmética devido ao seu agradável aroma suave e levemente adocicado. Considerando exclusivamente a classificação da cadeia carbônica, a cadeia principal do linalol pode ser classificada como:
+ALTERNATIVAS:
+A) Aberta, saturada, homogênea e ramificada.
+B) Aberta, insaturada, homogênea e ramificada.
+C) Aberta, insaturada, heterogênea e ramificada.
+D) Aberta, saturada, homogênea e não ramificada.
+E) Aberta, insaturada, heterogênea e não ramificada.
+RESPOSTA CORRETA: B
+
+QUESTÃO 27
+ENUNCIADO: O Limoneno é um composto orgânico presente naturalmente na casca de frutas cítricas e muito utilizado pela indústria alimentícia como aromatizante em balas, bebidas e produtos processados com sabor de limão ou laranja. Considerando a estrutura apresentada, o carbono indicado pode ser classificado como:
+ALTERNATIVAS:
+A) Carbono terciário.
+B) Carbono primário.
+C) Carbono insaturado.
+D) Carbono secundário.
+E) Carbono quaternário.
+RESPOSTA CORRETA: A
+
+QUESTÃO 28
+ENUNCIADO: Diversos compostos presentes em produtos do cotidiano contêm grupos funcionais oxigenados que determinam propriedades químicas e aplicações específicas. Com base na análise dos grupos funcionais presentes, a alternativa que identifica as funções orgânicas dos compostos 1 e 2, respectivamente é:
+ALTERNATIVAS:
+A) Éter e fenol.
+B) Álcool e cetona.
+C) Fenol e álcool.
+D) Álcool e fenol.
+E) Aldeído e fenol.
+RESPOSTA CORRETA: C
+
+QUESTÃO 29
+ENUNCIADO: O Clonazepam, é um fármaco pertencente à classe dos benzodiazepínicos, amplamente utilizado como ansiolítico e anticonvulsivante. Sua ação no organismo ocorre no Sistema Nervoso Central (SNC), onde se liga a sítios específicos do receptor GABA-A. É possível identificar que a substância acima apresenta funções orgânicas como:
+ALTERNATIVAS:
+A) Haleto de arila, Éter e Amida.
+B) Fenol, Nitrocomposto e Amida.
+C) Cetona, Amina e Haleto de arila.
+D) Álcool, Amina e Haleto de alquila.
+E) Amida, Haleto de arila e Nitrocomposto.
+RESPOSTA CORRETA: E
+
+QUESTÃO 30
+ENUNCIADO: No desenvolvimento de substâncias aplicadas às áreas farmacêutica e biotecnológica, é fundamental reconhecer grupos funcionais presentes em moléculas simples, já que eles determinam propriedades como acidez, basicidade e reatividade. A seguir, são apresentados dois compostos frequentemente utilizados como precursores na síntese de moléculas bioativas. Com base nos grupos funcionais presentes nessas substâncias, indique quais funções orgânicas correspondem aos compostos I e II.
+ALTERNATIVAS:
+A) Amina e ácido carboxílico.
+B) Amina e cetona.
+C) Amida e ácido carboxílico.
+D) Amida e aldeído.
+E) Aminoálcool e éster.
+RESPOSTA CORRETA: C
+
+QUESTÃO 31
+ENUNCIADO: O aroma característico da canela é devido a um composto orgânico presente no óleo essencial extraído da casca da planta, sendo um composto muito utilizado na culinária e na indústria alimentícia para conferir sabor e aroma. De acordo com a fórmula, qual é a principal função orgânica presente nesse composto?
+ALTERNATIVAS:
+A) Éster.
+B) Cetona.
+C) Aldeído.
+D) Álcool.
+E) Ácido carboxílico.
+RESPOSTA CORRETA: C
+
+QUESTÃO 32
+ENUNCIADO: O uso de cigarros eletrônicos (vapes) tem aumentado entre jovens. Durante o aquecimento do líquido, álcoois presentes no dispositivo podem decompor-se em aldeídos irritantes, enquanto algumas essências liberam ácidos orgânicos. A nicotina, substância presente na maioria dos vapes, é uma amina, sendo uma base orgânica, segundo as teorias de Bronsted-Lowry e Lewis. Esses compostos podem prejudicar o pulmão ao reagirem com moléculas presentes no tecido respiratório. De acordo com os princípios ácido-base:
+ALTERNATIVAS:
+A) aldeídos atuam como bases fortes, aceitando prótons e neutralizando a nicotina antes de ser absorvida.
+B) nicotina pode aceitar prótons de ácidos orgânicos, originando um sal amônio facilmente absorvido.
+C) nicotina libera íons hidróxido no aerossol, comportando-se como base de Arrhenius e aumentando o pH do vapor.
+D) ácidos orgânicos podem ceder elétrons aos aldeídos, atuando como bases de Lewis e diminuindo sua ação irritante.
+E) neutralização entre nicotina e ácidos ocorre apenas em meio aquoso abundante, o que inviabiliza a protonação no aerossol.
+RESPOSTA CORRETA: B
+
+QUESTÃO 33
+ENUNCIADO: Durante a investigação de um surto de formigas em área urbana, identificou-se, no veneno dos insetos, a presença do composto orgânico HCOOH, também utilizado na indústria agrícola como agente conservante. Quando descartado inadequadamente, esse composto pode alterar a qualidade da água em ecossistemas sensíveis. Considerando suas propriedades químicas e seus impactos ambientais, o composto HCOOH é um(uma):
+ALTERNATIVAS:
+A) haleto orgânico estável e persistente no ambiente.
+B) álcool de baixa massa molar, usado principalmente como solvente industrial.
+C) éster de caráter básico, empregado como aditivo alimentar de baixo risco ambiental.
+D) ácido orgânico da função ácido carboxílico, capaz de reduzir o pH de corpos d'água.
+E) base orgânica da função amina, caracterizada pela presença do grupo –NH2 ligado a cadeias carbônicas.
+RESPOSTA CORRETA: D
+
+QUESTÃO 35
+ENUNCIADO: Leia a tirinha. Na tirinha, a expressão "a temperatura despencou" é utilizada para indicar uma queda brusca na temperatura do ar. Contudo, o personagem interpreta a frase literalmente, como se algo tivesse caído ao chão. A cena brinca com essa leitura literal, mas também evidencia como percepções imediatas do tempo atmosférico fazem parte do cotidiano social. Considerando esse cenário, a queda repentina da temperatura mencionada na charge pode ser explicada por:
+ALTERNATIVAS:
+A) a passagem de uma frente fria, típica de variações momentâneas do tempo atmosférico, influenciada por massas de ar e condições locais.
+B) transformações climáticas permanentes provocadas por mudanças na circulação geral da atmosfera ao longo de décadas.
+C) mudanças estruturais no clima global, resultado da atuação exclusiva de fatores naturais como radiação solar e relevo.
+D) oscilações térmicas que ocorrem apenas em regiões de clima temperado, não sendo características de países tropicais.
+E) alterações sazonais previsíveis que definem o clima regional e se repetem de maneira idêntica todos os anos.
+RESPOSTA CORRETA: A
+
+QUESTÃO 36
+ENUNCIADO: Observe o Climograma. Regiões de clima equatorial apresentam temperaturas elevadas ao longo de todo o ano e altos índices de precipitação. Em algumas áreas, há um período menos chuvoso, o que pode aumentar a vulnerabilidade ambiental. O climograma acima ilustra essa dinâmica, mostrando meses em que a pluviosidade diminui enquanto as temperaturas permanecem altas. Com base no climograma e na relação entre dinâmica climática e impactos socioambientais, a prática adequada para reduzir riscos ambientais nesse período é:
+ALTERNATIVAS:
+A) expandir áreas de cultivo durante a estação seca, aproveitando a maior incidência de radiação solar.
+B) reduzir a fiscalização ambiental, já que a queda das chuvas diminui a formação de novos focos de calor.
+C) reforçar estratégias de prevenção a incêndios, manejo do solo e proteção da vegetação nativa.
+D) substituir a vegetação nativa por espécies exóticas mais resistentes à baixa umidade.
+E) incentivar queimadas controladas para evitar o acúmulo de matéria orgânica seca.
+RESPOSTA CORRETA: C
+
+QUESTÃO 37
+ENUNCIADO: O Brasil possui bacias hidrográficas com características físicas distintas. Algumas, como a Amazônica, apresentam grande disponibilidade hídrica e baixa densidade populacional. Outras, como a do São Francisco, sustentam atividades agrícolas, urbanas e industriais em áreas de clima semiárido, exigindo maior controle e regulação do uso da água. Essa diversidade indica que a gestão hídrica deve considerar a:
+ALTERNATIVAS:
+A) independência entre fatores naturais e sociais na definição das políticas de uso da água.
+B) uniformidade climática do país, que permite estratégias de gestão idênticas entre as bacias.
+C) exploração máxima dos rios com maior vazão, garantindo equilíbrio automático entre as regiões.
+D) quantidade de água disponível como único fator relevante para o planejamento e tomada de decisão.
+E) necessidade de políticas efetivas, ajustadas às condições socioambientais específicas de cada bacia.
+RESPOSTA CORRETA: E
+
+QUESTÃO 38
+ENUNCIADO: Um município localizado em área de encostas registrou, após um período de chuvas intensas, diversos deslizamentos de terra que destruíram moradias e bloquearam vias de transporte. Dados da Defesa Civil apontaram que grande parte das áreas afetadas havia passado por intenso desmatamento para ocupação urbana. Com base nessas informações, a hipótese mais adequada para explicar o agravamento dos deslizamentos é que:
+ALTERNATIVAS:
+A) a ocorrência dos deslizamentos deveu-se exclusivamente ao volume de chuvas, sem relação com as transformações na cobertura vegetal.
+B) o relevo acidentado do município foi o único responsável pelos deslizamentos, independentemente das alterações ambientais.
+C) a retirada da vegetação deixou o solo mais exposto à ação da chuva, intensificando os processos erosivos.
+D) a baixa qualidade das construções nas áreas afetadas foi o principal fator associado aos deslizamentos.
+E) o desmatamento reduziu a infiltração da água da chuva no solo, diminuindo os riscos de erosão.
+RESPOSTA CORRETA: C
+
+QUESTÃO 39
+ENUNCIADO: Observe a imagem. A imagem representa uma área com vegetação formada por árvores espaçadas, arbustos e gramíneas, adaptada a duas estações bem definidas: uma seca e outra chuvosa, solos pobres e ácidos, com raízes profundas e casca espessa. Com base nessas características, o bioma ilustrado é o(a):
+ALTERNATIVAS:
+A) Floresta Temperada.
+B) Floresta Boreal.
+C) Deserto Frio.
+D) Savana.
+E) Tundra.
+RESPOSTA CORRETA: D
+
+QUESTÃO 41
+ENUNCIADO: Leia os textos abaixo. Texto I: O bioma se caracteriza por apresentar vegetação xerófita composta por gramíneas, arbustos, cactos e suculentas, todos adaptados à baixa disponibilidade de água. O clima quente e de chuvas irregulares torna o ambiente vulnerável à seca e à erosão natural. Texto II: O bioma caracteriza-se por árvores altas e grande abundância de epífitas, como cipós, bromélias e trepadeiras, favorecidas pela elevada umidade e pela ausência de secas marcadas. Nos textos acima, são apresentados aspectos de dois biomas brasileiros, respectivamente, denominados:
+ALTERNATIVAS:
+A) Amazônia e Pantanal.
+B) Pampa e Mata Atlântica.
+C) Cerrado e Amazônia.
+D) Caatinga e Mata Atlântica.
+E) Pantanal e Amazônia.
+RESPOSTA CORRETA: D
+
+QUESTÃO 42
+ENUNCIADO: Durante uma aula sobre recursos naturais, a professora apresentou aos estudantes um levantamento recente sobre o desmatamento no Brasil em 2024. Os dados mostravam que, ao longo do ano passado, a área média desmatada por dia no país foi de 3.403 hectares. O relatório também destacava que, pelo segundo ano consecutivo, o Cerrado foi o bioma mais afetado. A principal causa do desmatamento no Brasil é de origem:
+ALTERNATIVAS:
+A) natural, decorrente de combustão espontânea da vegetação durante períodos prolongados de seca.
+B) humana, ligada ao uso do fogo para abertura de áreas destinadas à agropecuária.
+C) climática, decorrente exclusivamente do aumento das temperaturas globais.
+D) geológica, associada ao aquecimento do solo por processos vulcânicos.
+E) biológica, decorrente do calor liberado durante a decomposição acelerada da matéria orgânica.
+RESPOSTA CORRETA: B
+
+QUESTÃO 43
+ENUNCIADO: Leia o trecho da reportagem: "COMPREENDER A REGENERAÇÃO NATURAL DA CANTAREIRA APERFEIÇOA O MANEJO E A RESTAURAÇÃO FLORESTAL". Estudo publicado na Revista do Instituto Florestal inventariou 1.732 árvores de 11 trechos do Parque Estadual da Cantareira (PEC) que haviam sido desmatados para a instalação de torres de energia elétrica. A pesquisa buscou compreender o processo de regeneração natural em áreas que sofreram a intervenção humana. Esse processo gradual de transformação do ambiente, resultante da substituição progressiva de comunidades biológicas, é chamado de:
+ALTERNATIVAS:
+A) regeneração de ecossistema.
+B) manutenção de biodiversidade.
+C) recuperação gradual.
+D) sucessão ecológica.
+E) processo ecológico.
+RESPOSTA CORRETA: D
+
+QUESTÃO 44
+ENUNCIADO: As Áreas de Preservação Permanente (APPs) são áreas protegidas, cobertas ou não por vegetação nativa, com funções ambientais essenciais para o equilíbrio dos ecossistemas e para o bem-estar humano. Nesse contexto, as APPs contribuem para a oferta de serviços ecossistêmicos como a:
+ALTERNATIVAS:
+A) ampliação de áreas residenciais, desenvolvimento de infraestrutura e criação de parques urbanos.
+B) proteção de nascentes, prevenção de erosão e manutenção de corredores ecológicos.
+C) extração de minérios, abertura de canais artificiais e eliminação de vegetação nativa.
+D) construção de estradas, preservação de áreas urbanas e expansão agrícola.
+E) produção de alimentos, instalação de indústrias e desmatamento controlado.
+RESPOSTA CORRETA: B
+
+QUESTÃO 45
+ENUNCIADO: Os ecossistemas apresentam equilíbrio dinâmico, que pode ser alterado por mudanças nas condições do ambiente e na composição das comunidades de seres vivos. Essas alterações podem afetar a distribuição das espécies e o funcionamento das cadeias alimentares. Assinale a alternativa que classifica corretamente fatores que influenciam o equilíbrio dos ecossistemas.
+ALTERNATIVAS:
+A) Predadores, produtores e decompositores são fatores bióticos, enquanto luz, água e temperatura são fatores abióticos que interferem no equilíbrio dos ecossistemas.
+B) Apenas os fatores bióticos, como predadores e decompositores, influenciam o equilíbrio dos ecossistemas, sem interferência do ambiente físico.
+C) Apenas os fatores abióticos, como luz e temperatura, determinam o equilíbrio dos ecossistemas, independentemente dos seres vivos.
+D) Luz, água e temperatura são fatores bióticos, enquanto predadores e produtores são fatores abióticos do ambiente.
+E) Fatores bióticos e abióticos influenciam o equilíbrio dos ecossistemas sem interação direta entre os seres vivos e as condições do ambiente.
+RESPOSTA CORRETA: A
+
+QUESTÃO 47
+ENUNCIADO: No início do século XIX, John Dalton propôs um modelo para explicar a constituição da matéria e a formação das substâncias a partir de partículas elementares chamadas átomos. Considere a figura abaixo, que representa diferentes tipos de átomos segundo o modelo de Dalton. Com base nas ideias de Dalton sobre matéria e constituição das substâncias, podemos afirmar que:
+ALTERNATIVAS:
+A) A substância A é composta, pois toda substância formada por duas partículas é necessariamente composta.
+B) A substância B é simples, pois contém mais de um átomo, independentemente do tipo.
+C) A substância A é simples, pois é formada por átomos iguais, enquanto a substância B é composta.
+D) Ambas as substâncias são simples, pois o modelo de Dalton não diferencia elementos de compostos.
+E) Ambas as substâncias são compostas, já que a presença de mais de um átomo sempre caracteriza um composto.
+RESPOSTA CORRETA: C
+
+QUESTÃO 48
+ENUNCIADO: Analise a afirmação: "O átomo de um elemento X possui número atômico 12 e número de massa 25. Considerando o modelo moderno da estrutura atômica, a maior parte do volume do átomo é ocupada por elétrons, que se distribuem na eletrosfera." A partir dessas informações, podemos afirmar que:
+ALTERNATIVAS:
+A) O átomo possui 12 prótons, 12 nêutrons e 25 elétrons, distribuídos uniformemente na massa positiva.
+B) O átomo possui 12 prótons, 13 nêutrons e 12 elétrons, e a concentração de carga positiva no núcleo.
+C) O átomo possui 13 prótons, 12 nêutrons e 12 elétrons, pois o número de massa determina o número de prótons.
+D) O átomo possui 25 prótons, 12 nêutrons e 13 elétrons, e o núcleo ocupa a maior parte do volume atômico.
+E) O átomo possui 12 prótons, 25 nêutrons e 12 elétrons, pois o número de massa corresponde apenas à quantidade de nêutrons presentes no núcleo.
+RESPOSTA CORRETA: B
+
+QUESTÃO 49
+ENUNCIADO: Os fogos de artifício produzem diferentes cores devido às transições eletrônicas que ocorrem nos átomos dos sais metálicos presentes em sua composição. Segundo a teoria, Rutherford não conseguia explicar por que os elétrons não perdiam energia ao orbitar o núcleo, nem porque diferentes elementos produziam diferentes cores de luz quando aquecidos. A partir dessa limitação, Bohr propôs um novo modelo, baseado em postulados que explicam o salto dos elétrons entre níveis de energia e a emissão de luz. Com base no modelo de Bohr e em seus postulados, a alternativa que melhor representa essa contribuição é:
+ALTERNATIVAS:
+A) Os elétrons só podem ocupar órbitas definidas com energias específicas; ao retornarem de um nível mais alto para outro mais baixo, liberam energia na forma de luz, explicando os diferentes espectros.
+B) Os elétrons movem-se ao redor do núcleo em trajetórias aleatórias, variando continuamente suas energias, o que explica as cores observadas nos fogos de artifício.
+C) Cada elétron ocupa qualquer distância em relação ao núcleo, desde que absorva energia suficiente, não havendo níveis fixos ou quantizados.
+D) Os elétrons encontram-se espalhados em uma nuvem probabilística ao redor do núcleo, sendo impossível definir suas energias ou suas posições, o que justifica o brilho das substâncias aquecidas.
+E) Os elétrons permanecem sempre no estado fundamental e não podem mudar de nível, pois qualquer variação faria com que o átomo se tornasse instável.
+RESPOSTA CORRETA: A
+
+QUESTÃO 50
+ENUNCIADO: As baterias de íons de lítio são amplamente utilizadas em dispositivos eletrônicos devido à sua alta eficiência. O lítio (Li), presente nessas baterias, é um metal alcalino com número atômico 3. A posição do lítio na Tabela Periódica está relacionada à sua configuração eletrônica, que segue o modelo de Linus Pauling. Com base nessas informações, qual é a distribuição eletrônica completa do lítio e em qual grupo e período ele se encontra na Tabela Periódica?
+ALTERNATIVAS:
+A) 1p² 2p¹; grupo 1 e período 2.
+B) 1s¹ 2p²; grupo 2 e período 2.
+C) 1p² 2p¹; grupo 2 e período 2.
+D) 1s¹ 3s²; grupo 1 e período 3.
+E) 1s² 2s¹; grupo 1 e período 2.
+RESPOSTA CORRETA: E
+
+QUESTÃO 51
+ENUNCIADO: Considerando a Tabela Periódica e suas propriedades, observe o exemplo abaixo, com alguns elementos químicos em destaque. Analisando os elementos químicos acima, podemos dizer que:
+ALTERNATIVAS:
+A) o ferro (Fe) apresenta maior raio atômico e energia de ionização em relação ao carbono (C).
+B) o sódio (Na) apresenta menor raio atômico e maior energia de ionização e relação ao flúor(F).
+C) o ouro (Au) apresenta menor raio atômico e maior energia de ionização em relação ao ferro (Fe).
+D) o rádio (Ra) apresenta maior raio atômico e menor energia de ionização em relação ao flúor (F).
+E) o carbono (C) apresenta maior raio atômico e maior energia de ionização em relação ao rádio (Ra).
+RESPOSTA CORRETA: D
+`;
+
+        // Função para converter o texto em objetos JSON
+        function processarTexto(texto) {
+            const questoes = [];
+            const blocos = texto.split('QUESTÃO ');
+            blocos.shift(); 
+            
+            blocos.forEach(bloco => {
+                const numero = bloco.substring(0, 2).trim();
+                const matchEnunciado = bloco.match(/ENUNCIADO:([\s\S]*?)ALTERNATIVAS:/);
+                const matchAlternativas = bloco.match(/ALTERNATIVAS:([\s\S]*?)RESPOSTA CORRETA:/);
+                const matchResposta = bloco.match(/RESPOSTA CORRETA:\s*([A-E])/);
+
+                if (numero && matchResposta) {
+                    questoes.push({
+                        numero: numero,
+                        enunciado: matchEnunciado ? matchEnunciado[1].trim() : '',
+                        alternativas: matchAlternativas ? matchAlternativas[1].trim() : '',
+                        resposta: matchResposta[1]
+                    });
+                }
+            });
+            return questoes;
+        }
+
+        const gabaritos = {
+            humanas: processarTexto(dadosHumanas),
+            exatas: processarTexto(dadosExatas)
+        };
+
+        // Renderização Inicial
+        function carregarGabarito(tipo, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            if(btnElement) btnElement.classList.add('active');
+
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+
+            gabaritos[tipo].forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.onclick = () => abrirModal(q);
+                
+                card.innerHTML = `
+                    <div class="q-num">${q.numero}</div>
+                    <div class="q-ans">${q.resposta}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Sistema de Modal
+        function abrirModal(q) {
+            document.getElementById('modal-title').innerText = \`Questão \${q.numero}\`;
+            document.getElementById('modal-enunciado').innerText = q.enunciado;
+            
+            const altFormatted = q.alternativas.split(/([A-E]\))/).filter(s => s.trim() !== '');
+            let altsHtml = '';
+            for(let i=0; i<altFormatted.length; i+=2) {
+                if(altFormatted[i+1]) {
+                    const isCorrect = altFormatted[i].includes(q.resposta);
+                    const cor = isCorrect ? 'style="color: var(--correct); font-weight:bold;"' : '';
+                    altsHtml += \`<p \${cor}>\${altFormatted[i]} \${altFormatted[i+1]}</p>\`;
+                }
+            }
+            
+            document.getElementById('modal-alternativas').innerHTML = altsHtml || q.alternativas;
+            document.getElementById('modal-resposta').innerText = \`Gabarito: \${q.resposta}\`;
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function fecharModal(e) {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Init
+        carregarGabarito('humanas', document.querySelector('.tab-btn'));
+    </script>
+</body>
+</html>
